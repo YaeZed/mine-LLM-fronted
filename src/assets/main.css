@@ -1,0 +1,27 @@
+:root {
+  /* 背景色：Gemini 的淡灰蓝 */
+  --bg-color: #f0f4f9;
+
+  /* 侧边栏/卡片背景：半透明白 */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+
+  /* 主色调：谷歌蓝 */
+  --primary-color: #0b57d0;
+
+  /* 阴影：核心灵魂 - 弥散且柔和 */
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  /* 圆角：要大！ */
+  --radius-box: 24px;
+  --radius-btn: 999px; /* 胶囊形 */
+}
+
+body {
+  background-color: var(--bg-color);
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  margin: 0;
+  color: #1f1f1f;
+  height: 100vh;
+  overflow: hidden;
+}
