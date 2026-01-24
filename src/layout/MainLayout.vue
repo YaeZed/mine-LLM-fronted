@@ -20,39 +20,19 @@
         </div>
       </div>
 
-      <!-- 3. 导航菜单 -->
-      <nav class="nav-menu">
-        <!-- 标题也用 opacity 过渡 -->
-        <div class="nav-group-title">最近</div>
-
-        <router-link to="/" class="nav-item" active-class="active" title="隐患辨识">
-          <svg class="nav-icon" viewBox="0 0 24 24">
-            <path
-              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
-              fill="currentColor"
-            />
-          </svg>
-          <span class="nav-text">隐患辨识</span>
-        </router-link>
-
-        <router-link to="/report" class="nav-item" active-class="active" title="历史上传">
-          <svg class="nav-icon" viewBox="0 0 24 24">
-            <path
-              d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-              fill="currentColor"
-            />
-          </svg>
-          <span class="nav-text">历史上传</span>
-        </router-link>
-
-        <div class="nav-item" title="知识库">
-          <svg class="nav-icon" viewBox="0 0 24 24">
-            <path
-              d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zM10 9h8v2h-8zm0 3h4v2h-4zm0-6h8v2h-8z"
-              fill="currentColor"
-            />
-          </svg>
-          <span class="nav-text">知识库</span>
+      <!-- 3. 历史对话菜单 -->
+      <nav class="nav-menu custom-scrollbar">
+        <div class="nav-group-title">最近对话</div>
+        <div
+          v-show="!isCollapsed"
+          v-for="chat in chatHistory"
+          :key="chat.id"
+          class="nav-item"
+          :class="{ active: currentChatId === chat.id }"
+          @click="selectChat(chat.id)"
+          :title="chat.title"
+        >
+          <span class="nav-text">{{ chat.title }}</span>
         </div>
       </nav>
 
@@ -111,6 +91,34 @@ const toggleSidebar = () => {
 const goHome = () => {
   router.push('/')
 }
+// 模拟数据：增加条目以展示滚动条效果
+const currentChatId = ref(1)
+const chatHistory = ref([
+  { id: 1, title: '煤矿通风安全隐患智能辨识' },
+  { id: 2, title: 'Git 命令行入门指南' },
+  { id: 3, title: 'Transformer 自注意力机制详解' },
+  { id: 4, title: '复刻B站前端技术栈指南' },
+  { id: 5, title: 'RAG数据加载与Unstructured库' },
+  { id: 6, title: 'Django 框架入门指南' },
+  { id: 7, title: 'Vue3 Composition API 最佳实践' },
+  { id: 8, title: 'Three.js 3D 矿井模型加载' },
+  { id: 9, title: 'WebSocket 实时数据传输' },
+  { id: 10, title: 'Python 数据分析与可视化' },
+  { id: 11, title: 'Docker 容器化部署流程' },
+  { id: 12, title: 'Nginx 反向代理配置' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+  { id: 13, title: 'Redis 缓存策略设计' },
+])
+const selectChat = (id: number) => {
+  currentChatId.value = id
+}
 </script>
 
 <style scoped>
@@ -138,7 +146,7 @@ const goHome = () => {
 }
 
 .sidebar.collapsed {
-  width: 72px; /* 收缩后宽度 */
+  width: 76px; /* 收缩后宽度 */
 }
 
 /* --- 文字淡入淡出核心 (No Jitter) --- */
@@ -194,6 +202,9 @@ const goHome = () => {
 .menu-btn:hover {
   background: rgba(0, 0, 0, 0.05);
 }
+.menu-btn:focus {
+  border: none;
+}
 
 /* --- 新建按钮变形动画 --- */
 .action-area {
@@ -244,12 +255,70 @@ const goHome = () => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-y: auto; /* 开启 Y 轴滚动 */
+  overflow-x: hidden;
+  min-height: 0;
+  /* === 核心实现：滚动阴影 === */
+
+  /* 必须确保背景色是不透明的，这样遮罩层才能生效 */
+  background-color: var(--bg-color);
+
+  background-image:
+    /* 1. 顶部遮罩 (随内容滚动) - 颜色设为你的背景色 */
+    linear-gradient(var(--bg-color) 30%, rgba(255, 255, 255, 0)),
+    /* 2. 底部遮罩 (随内容滚动) */ linear-gradient(rgba(255, 255, 255, 0), var(--bg-color) 70%),
+    /* 3. 顶部阴影 (固定在容器顶部) */
+      radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0)),
+    /* 4. 底部阴影 (固定在容器底部) */
+      radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+
+  /* 设置每个层的位置 */
+  background-position:
+    0 0,
+    /* 顶部遮罩位置 */ 0 100%,
+    /* 底部遮罩位置 */ 0 0,
+    /* 顶部阴影位置 */ 0 100%; /* 底部阴影位置 */
+
+  /* 设置每个层的大小 */
+  background-size:
+    100% 20px,
+    /* 遮罩高度 40px，保证平滑过渡 */ 100% 40px,
+    100% 14px,
+    /* 阴影高度 14px，轻微的阴影 */ 100% 14px;
+
+  background-repeat: no-repeat;
+
+  /* === 魔法所在 === */
+  /* local: 背景随内容滚动 (遮罩层) */
+  /* scroll: 背景固定在视口 (阴影层) */
+  background-attachment: local, local, scroll, scroll;
+}
+/* === 修改这里：让滚动条始终可见 === */
+
+/* 1. 滚动条整体宽度 */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px; /* 稍微加宽一点，更易看见 */
 }
 
+/* 2. 滚动条滑块 (Thumb) - 核心修改 */
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1d1d1; /* 使用浅灰色，而不是 transparent */
+  border-radius: 4px; /* 圆角 */
+}
+
+/* 3. 鼠标悬停在滚动条上时加深颜色 */
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 4. 滚动条轨道 (Track) - 可选，通常留空透明即可 */
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
 .nav-group-title {
   font-size: 12px;
   color: #444746;
-  margin: 10px 0 5px 24px;
+  margin: 10px 0;
   font-weight: 500;
   height: 18px; /* 给定固定高度，防止消失时塌陷 */
 }
@@ -258,7 +327,7 @@ const goHome = () => {
   display: flex;
   align-items: center;
   padding: 0 16px; /* 上下 padding 交给 height 控制更稳 */
-  height: 48px;
+  min-height: 48px;
   margin: 0 10px;
   border-radius: 24px;
   color: #1f1f1f;
